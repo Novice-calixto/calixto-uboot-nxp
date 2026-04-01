@@ -1,1 +1,2 @@
-# calixto-uboot-nxp
+# uboot-imx-calixto
+U-boot source code 
