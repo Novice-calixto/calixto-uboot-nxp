@@ -21,8 +21,6 @@
 #include <usb.h>
 #include <dwc3-uboot.h>
 #include <asm/gpio.h>
-#include <video.h>
-#include <linux/calixto_logo.h>
 
 DECLARE_GLOBAL_DATA_PTR;
 
@@ -33,17 +31,7 @@ static iomux_v3_cfg_t const uart_pads[] = {
 	MX93_PAD_UART1_RXD__LPUART1_RX | MUX_PAD_CTRL(UART_PAD_CTRL),
 	MX93_PAD_UART1_TXD__LPUART1_TX | MUX_PAD_CTRL(UART_PAD_CTRL),
 };
-/* --- Function to handle Splash Logic --- */
-void show_splash_screen(void)
-{
-    /* Force stdout to include the video console */
-    env_set("stdout", "serial,vidconsole");
-    
-    #if defined(CONFIG_SPLASH_SCREEN) && defined(CONFIG_SPLASH_SOURCE)
-        /* Standard U-Boot splash preparation hook */
-        splash_screen_prepare();
-    #endif
-}
+
 #if CONFIG_IS_ENABLED(EFI_HAVE_CAPSULE_SUPPORT)
 #define IMX_BOOT_IMAGE_GUID \
 	EFI_GUID(0xbc550d86, 0xda26, 0x4b70, 0xac, 0x05, \
@@ -90,20 +78,7 @@ int board_init(void)
 
 	if (IS_ENABLED(CONFIG_FEC_MXC))
 		setup_fec();
-	/* --- Display Initialization Logic --- */
-	if (IS_ENABLED(CONFIG_VIDEO)) {
-       /* 1. Get the video device via Driver Model (UCLASS_VIDEO) */
-	ret = uclass_get_device(UCLASS_VIDEO, 0, &vdev);
-	if (ret) {
-	printf("Video device not found (error %d)\n", ret);
-	} else {
-            /* 2. Display the BMP array from calixto_logo.h */
-            /* Parameters: device, address, x, y, use_palette */
-	ret = video_bmp_display(vdev, (ulong)calixto_logo_bmp, 0, 0, false);
-		if (ret)
-		printf("Failed to display logo (%d)\n", ret);
-		}
-	}
+	
 	return 0;
 }
 
@@ -122,8 +97,6 @@ int board_late_init(void)
 	env_set("board_name", "CALIXTO VERSA");
 	env_set("board_rev", "iMX93");
 #endif
-/* --- Trigger Splash Screen --- */
-	show_splash_screen();
 	return 0;
 }
 

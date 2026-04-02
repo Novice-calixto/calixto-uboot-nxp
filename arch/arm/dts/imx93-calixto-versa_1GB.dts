@@ -123,6 +123,7 @@
 };
 
 &ldb {
+	compatible = "fsl,imx93-ldb";
 	status = "okay";
 	u-boot,dm-pre-reloc;
 	lvds-channel@0 {
